@@ -720,7 +720,8 @@
     }
     .directory-link span { position: relative; z-index: 1; color: rgba(255,255,255,.48); font: 700 clamp(11px, 1.1vw, 16px)/1 Inter, system-ui, sans-serif; letter-spacing: -.02em; transition: color .28s ease; }
     .directory-link .directory-title { color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; }
-    .directory-xhs-badge { align-self: flex-start; margin: clamp(12px, 2vh, 24px) 0 0 clamp(42px, 5vw, 78px); }
+    .directory-xhs-badge { align-self: flex-start; margin: clamp(12px, 2vh, 24px) 0 0 clamp(42px, 5vw, 78px); color: inherit; text-decoration: none; cursor: pointer; }
+    .directory-xhs-badge:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 999px; }
     .directory-xhs-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; min-height: 40px; padding: 0 15px; border-radius: 999px; background: #ff2442; color: #fff; font: 850 15px/1 system-ui, sans-serif; letter-spacing: .05em; }
     .directory-link:hover, .directory-link:focus-visible { color: var(--lime); border-color: transparent; transform: perspective(900px) translateX(-8px) rotateX(var(--menu-tilt-x,0deg)) rotateY(var(--menu-tilt-y,0deg)) rotateZ(-.9deg); outline: none; }
     .directory-link:hover::before, .directory-link:focus-visible::before { transform: scaleX(1); }
@@ -851,7 +852,7 @@
       <a class="directory-link" href="#page-two"><span>02</span><span class="directory-title">最近</span></a>
       <a class="directory-link" href="#page-three"><span>03</span><span class="directory-title">Hackathon</span></a>
       <a class="directory-link" href="#page-four"><span>04</span><span class="directory-title">How to AI 落地</span></a>
-      <div class="directory-xhs-badge" aria-label="小红书主页链接待补充"><span class="directory-xhs-icon" aria-hidden="true">小红书</span></div>
+      <a class="directory-xhs-badge" id="directory-xhs-link" href="https://www.xiaohongshu.com/user/profile/6af67ffa000000000e03f406" target="_blank" rel="noopener noreferrer" aria-label="复制并打开小红书主页"><span class="directory-xhs-icon" aria-hidden="true">小红书</span></a>
     </div>
   </nav>
   <main class="scene" id="page-one" aria-label="星空下的奶牛草原">
@@ -1091,6 +1092,23 @@
       directoryToggle.setAttribute('aria-expanded', 'true');
       directoryToggle.setAttribute('aria-label', '关闭网站目录');
       document.body.classList.add('menu-open');
+    });
+    const directoryXhsLink = document.querySelector('#directory-xhs-link');
+    directoryXhsLink.addEventListener('click', () => {
+      const url = directoryXhsLink.href;
+      const copyWithTextarea = () => {
+        const temporaryInput = document.createElement('textarea');
+        temporaryInput.value = url;
+        temporaryInput.setAttribute('readonly', '');
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.left = '-9999px';
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        try { document.execCommand('copy'); } catch {}
+        temporaryInput.remove();
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).catch(copyWithTextarea);
+      else copyWithTextarea();
     });
     directoryCurtain.querySelectorAll('.directory-link').forEach(link => {
       link.addEventListener('click', () => closeDirectory());
