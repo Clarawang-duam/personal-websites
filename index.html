@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070a" />
+  <title>Cosmic Pasture — UFO Cow Field</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --lime: #d7ff3f;
+      --cream: #fff3d2;
+      --ink: #080a0b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; background: #05070a; }
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #05070a;
+      background-image: linear-gradient(180deg, rgba(3,6,11,.18), rgba(3,6,11,.02) 38%, rgba(4,8,8,.2)), url("assets/space-background.jpg");
+      background-position: center, center;
+      background-size: cover, cover;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
+    }
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      perspective: 1100px;
+      perspective-origin: 50% 52%;
+      isolation: isolate;
+      overflow: hidden;
+      background: transparent;
+    }
+    .page-two {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      overflow: hidden;
+      isolation: isolate;
+      background: transparent;
+    }
+    .page-two-stage { position: relative; height: 100svh; min-height: 560px; }
+    .page-two-stickers { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+    .page-two-sticker { position: absolute; display: block; height: auto; object-fit: contain; filter: drop-shadow(0 12px 15px rgba(0,0,0,.42)); opacity: 0; }
+    .page-two-sticker.cow-entry { left: 19.38%; top: 57.8%; width: min(23vw, 300px); transform: translate(-50%, -50%) rotate(-3deg); }
+    .page-two-sticker.duck-entry { left: 87.89%; top: 84.89%; right: auto; bottom: auto; width: min(11vw, 150px); transform: translate(-50%, -50%) rotate(2deg); }
+    .cow-entry-bubble { position: absolute; z-index: 2; left: 18.53%; top: 23.19%; padding: 17px 23px; border: 1px solid rgba(20,20,20,.13); border-radius: 17px; background: #fff; color: #202020; font: 700 21px/1.4 system-ui, sans-serif; box-shadow: 0 10px 26px rgba(0,0,0,.24); opacity: 0; transform: translate(-50%, -50%) rotate(-2deg) scale(.96); transform-origin: 24% 100%; white-space: nowrap; }
+    .cow-entry-bubble::after { content: ""; position: absolute; left: 25px; bottom: -9px; width: 16px; height: 16px; background: #fff; border-right: 1px solid rgba(20,20,20,.13); border-bottom: 1px solid rgba(20,20,20,.13); transform: rotate(45deg); }
+    .page-two-stickers.entered .cow-entry { animation: cow-arc-enter 1.65s cubic-bezier(.2,.7,.25,1) both; }
+    .page-two-stickers.entered .duck-entry { animation: duck-arc-enter 1.8s .18s cubic-bezier(.2,.7,.25,1) both; }
+    .page-two-stickers.entered .cow-entry-bubble { animation: cow-bubble-enter .55s .55s cubic-bezier(.18,.8,.25,1.15) both, gentle-float 5.8s 1.5s ease-in-out infinite; }
+    @keyframes gentle-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+    @keyframes card-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+    @keyframes cow-bubble-enter { to { opacity: 1; transform: translate(-50%, -50%) rotate(-2deg) scale(1); } }
+    @keyframes cow-arc-enter {
+      0% { opacity: 0; transform: translate(-145%, 72%) rotate(-20deg) scale(.82); }
+      48% { opacity: 1; transform: translate(20px, -54px) rotate(7deg) scale(1.04); }
+      76% { transform: translate(-8px, 13px) rotate(-6deg) scale(.99); }
+      100% { opacity: 1; transform: translate(-50%,-50%) rotate(-3deg) scale(1); }
+    }
+    @keyframes duck-arc-enter {
+      0% { opacity: 0; transform: translate(145%, -68%) rotate(22deg) scale(.78); }
+      48% { opacity: 1; transform: translate(-28px, -56px) rotate(-9deg) scale(1.05); }
+      78% { transform: translate(9px, 12px) rotate(5deg) scale(.98); }
+      100% { opacity: 1; transform: translate(-50%,-50%) rotate(2deg) scale(1); }
+    }
+    .sticker-page {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100svh;
+      min-height: 560px;
+      overflow: hidden;
+      isolation: isolate;
+      background: transparent;
+    }
+    .sticker-page img {
+      display: block;
+      width: min(48vw, 540px);
+      max-height: 76svh;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 24px rgba(0,0,0,.4));
+      user-select: none;
+      pointer-events: none;
+    }
+    .page-three-cow { position: absolute; z-index: 1; left: 20%; top: 50%; width: min(34vw, 420px) !important; transform: translate(-50%, -50%) rotate(-4deg); }
+    .page-three-headline { position: absolute; z-index: 0; inset: 50% auto auto 50%; width: min(94vw, 1500px); margin: 0; transform: translate(-50%, -50%); color: var(--cream); font: 900 clamp(46px, 7.8vw, 112px)/.94 Inter, Arial, sans-serif; letter-spacing: -.055em; text-align: center; text-wrap: balance; pointer-events: none; }
+    .page-three-headline .exploration { color: var(--lime); }
+    .page-three-headline .inspiration { color: #ffd45c; }
+    .page-three-headline .creativity { color: #ff8eaa; }
+    .page-four-cow { position: absolute; z-index: 2; left: auto; right: 4%; top: 58%; width: min(19vw, 250px) !important; transform: translateY(-50%) rotate(3deg); animation: gentle-float 5.8s ease-in-out infinite; }
+    .page-four-ufo { position: absolute; z-index: 2; left: 50%; bottom: 0; width: min(28vw, 360px) !important; max-height: 40svh !important; transform: translateX(-50%) rotate(180deg); transform-origin: center; }
+    #page-four img.page-four-fry { position: absolute; z-index: 3; display: block; width: min(24vw, 270px) !important; height: auto; max-height: none !important; object-fit: contain; transform: rotate(var(--fry-angle, 0deg)); transform-origin: 4% 96%; transition: transform .34s cubic-bezier(.2,.75,.2,1); pointer-events: none; user-select: none; }
+    .page-four-cow-bubble { position: absolute; z-index: 3; right: 7%; top: 29%; width: min(390px, 38vw); padding: 17px 22px; border: 1px solid rgba(20,20,20,.13); border-radius: 17px; background: #fff; color: #202020; font: 700 clamp(16px, 1.55vw, 22px)/1.35 system-ui, sans-serif; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.24); transform: rotate(-2deg); animation: gentle-float 5.8s .25s ease-in-out infinite; }
+    .page-four-cow-bubble::after { content: ""; position: absolute; right: 38px; bottom: -9px; width: 16px; height: 16px; background: #fff; border-right: 1px solid rgba(20,20,20,.13); border-bottom: 1px solid rgba(20,20,20,.13); transform: rotate(45deg); }
+    .prototype-card { overflow: visible; }
+    .prototype-bubble { position: absolute; z-index: 12; left: 50%; bottom: calc(100% + 13px); width: max-content; max-width: min(360px, 55vw); padding: 12px 16px; border: 1px solid rgba(20,20,20,.14); border-radius: 14px; background: #fff; color: #222; font: 700 15px/1.45 system-ui, sans-serif; text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.24); opacity: 0; pointer-events: none; transform: translate(-50%, 8px) scale(.96); transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+    .prototype-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 15px; height: 15px; background: #fff; transform: translateX(-50%) rotate(45deg); border-right: 1px solid rgba(20,20,20,.12); border-bottom: 1px solid rgba(20,20,20,.12); }
+    .prototype-card:hover .prototype-bubble, .prototype-card:focus-visible .prototype-bubble { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .profile-modal { position: fixed; z-index: 20000; inset: 0; display: grid; place-items: center; padding: 3vh 4vw; background: rgba(5,7,10,.58); -webkit-backdrop-filter: blur(20px) saturate(.7); backdrop-filter: blur(20px) saturate(.7); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility .28s ease; }
+    .profile-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .profile-modal img { display: block; width: auto; height: auto; max-width: min(88vw, 820px); max-height: 92vh; object-fit: contain; border-radius: 18px; box-shadow: 0 28px 90px rgba(0,0,0,.55); cursor: default; }
+    body.profile-modal-open { overflow: hidden; }
+    .event-details-modal { position: fixed; z-index: 20001; inset: 0; display: grid; place-items: center; padding: 3vh 4vw; background: rgba(5,7,10,.58); -webkit-backdrop-filter: blur(20px) saturate(.7); backdrop-filter: blur(20px) saturate(.7); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility .28s ease; }
+    .event-details-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .event-details-panel { width: min(1120px, 92vw); max-height: 94vh; overflow: auto; padding: clamp(12px, 2vw, 24px); border: 5px solid #fff; border-radius: 22px; background: #f4f0e7; box-shadow: 0 28px 90px rgba(0,0,0,.55); color: #171914; transform: translateY(18px) scale(.94); transition: transform .42s cubic-bezier(.2,.8,.2,1); }
+    .event-details-modal.open .event-details-panel { transform: translateY(0) scale(1); }
+    .event-details-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 18px); }
+    .event-details-images img { display: block; width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; background: #fff; }
+    .event-details-copy { padding: clamp(16px, 2vw, 26px) clamp(4px, 1vw, 12px) 4px; font: 600 clamp(14px, 1.25vw, 18px)/1.55 system-ui, sans-serif; }
+    .event-details-copy > strong { display: block; margin-bottom: 8px; font-size: 1.15em; }
+    .event-details-copy p { margin: 7px 0 0; }
+    .event-details-url-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .event-details-url { overflow-wrap: anywhere; }
+    .event-copy-button { flex: none; padding: 8px 13px; border: 0; border-radius: 999px; background: #dfff38; color: #171914; font: 800 12px/1 system-ui, sans-serif; cursor: pointer; }
+    .event-copy-button:hover, .event-copy-button:focus-visible { background: #fff; }
+    body.event-details-open { overflow: hidden; }
+    .page-four-cards .bounce-card::after { content: "read more"; position: absolute; z-index: 12; left: 50%; bottom: -43px; padding: 9px 14px; border-radius: 999px; background: #fbfbf4; color: #222; font: 800 11px/1 system-ui, sans-serif; letter-spacing: .04em; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s ease, transform .25s ease; pointer-events: none; }
+    .page-four-cards .bounce-card:hover::after, .page-four-cards .bounce-card:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+    .page-four-card-bubble { position: absolute; z-index: 13; left: 50%; bottom: calc(100% + 13px); width: max-content; max-width: min(350px, 72vw); padding: 12px 16px; border: 1px solid rgba(20,20,20,.14); border-radius: 15px; background: #fff; color: #222; font: 700 14px/1.45 system-ui, sans-serif; text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.24); opacity: 0; transform: translate(-50%, 8px) scale(.96); transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+    .page-four-card-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 15px; height: 15px; background: #fff; transform: translateX(-50%) rotate(45deg); border-right: 1px solid rgba(20,20,20,.12); border-bottom: 1px solid rgba(20,20,20,.12); }
+    .page-four-cards .bounce-card:hover .page-four-card-bubble, .page-four-cards .bounce-card:focus-visible .page-four-card-bubble { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .page-four-details-modal { position: fixed; z-index: 20002; inset: 0; display: grid; place-items: center; padding: 3vh 4vw; background: rgba(5,7,10,.58); -webkit-backdrop-filter: blur(20px) saturate(.7); backdrop-filter: blur(20px) saturate(.7); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility .28s ease; }
+    .page-four-details-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .page-four-details-panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(18px, 3vw, 40px); width: min(1050px, 92vw); max-height: 92vh; overflow: auto; padding: clamp(18px, 3vw, 40px); border: 5px solid #fff; border-radius: 24px; background: #f4f0e7; color: #171914; box-shadow: 0 28px 90px rgba(0,0,0,.55); transform: translateY(18px) scale(.94); transition: transform .42s cubic-bezier(.2,.8,.2,1); }
+    .page-four-details-modal.open .page-four-details-panel { transform: translateY(0) scale(1); }
+    .page-four-details-image { display: block; width: 100%; max-height: 76vh; object-fit: contain; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.16); }
+    .page-four-details-copy { padding: 18px 4px; font: 650 clamp(15px, 1.3vw, 19px)/1.6 system-ui, sans-serif; overflow-wrap: anywhere; }
+    .page-four-details-copy p { margin: 0 0 18px; white-space: pre-wrap; }
+    .page-four-detail-link { display: block; margin: 0 0 18px; color: #2454a6; font-size: .9em; }
+    .page-four-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .page-four-detail-actions a, .page-four-detail-actions button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 9px 15px; border: 0; border-radius: 999px; background: #dfff38; color: #171914; font: 800 12px/1 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .page-four-detail-actions a:hover, .page-four-detail-actions button:hover { background: #fff; }
+    #page-four-details-modal [hidden] { display: none !important; }
+    .page-four-detail-close { position: absolute; z-index: 1; top: 12px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #222; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
+    body.page-four-details-open { overflow: hidden; }
+    #page-four .page-four-fixed-position { left: var(--layout-x) !important; top: var(--layout-y) !important; right: auto !important; bottom: auto !important; }
+    #page-four .page-four-cow.page-four-fixed-position { transform: translate(-50%,-50%) rotate(3deg) !important; }
+    #page-four .page-four-cow-bubble.page-four-fixed-position { transform: translate(-50%,-50%) rotate(-2deg) !important; }
+    #page-four .page-four-ufo.page-four-fixed-position { transform: translate(-50%,-50%) rotate(180deg) !important; }
+    #page-four .page-four-cards .bounce-card.page-four-fixed-position { --card-left: var(--layout-x); --card-top: var(--layout-y); }
+    .page-two-fallen-herd {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .page-two-fallen-cow {
+      position: absolute;
+      display: block;
+      height: auto;
+      filter: drop-shadow(0 5px 7px rgba(0,0,0,.28));
+    }
+    .page-two-fallen-cow.first-batch { z-index: 2; }
+    .page-two-fallen-cow.layer-back { z-index: 1; }
+    .page-two-fallen-cow.layer-front { z-index: 3; }
+    .page-two-fallen-cow.settling { animation: fallen-cow-settle .72s cubic-bezier(.2,.72,.28,1) both; }
+    .page-two-fallen-cow img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .page-two-fallen-cow.mirror img { transform: scaleX(-1); }
+    .cow.sticker-applying { will-change: clip-path, rotate, scale, opacity; backface-visibility: hidden; }
+    @keyframes fallen-cow-settle {
+      0% { transform: translate(var(--start-x), var(--start-y)) rotate(-2deg); }
+      42% { transform: translate(0,0) rotate(2deg); }
+      64% { transform: translate(0,-10px) rotate(-1.5deg); }
+      82% { transform: translate(0,-2px) rotate(.7deg); }
+      100% { transform: translate(0,0) rotate(0); }
+    }
+    .bounce-cards {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .bounce-card {
+      position: absolute;
+      top: var(--card-top);
+      left: var(--card-left);
+      width: clamp(150px, 15vw, 225px);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 5px solid #fff;
+      border-radius: 25px;
+      background: linear-gradient(145deg, rgba(255,255,255,.1), rgba(8,11,15,.78) 62%);
+      box-shadow: 0 14px 30px rgba(0,0,0,.38);
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(var(--card-rotation)) scale(var(--card-scale,1));
+      transform-origin: center;
+      transition: transform .68s cubic-bezier(.34,1.45,.58,1), opacity .35s ease;
+      will-change: transform;
+      pointer-events: auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bounce-card img { display: block; width: 100%; height: 100%; border-radius: 19px; object-fit: cover; }
+    .live-photo-card { width: min(185px, 15vw); aspect-ratio: 5 / 6; overflow: visible; }
+    .pagecurl-book { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; border-radius: 20px; background: #fff; }
+    .pagecurl-book .opf-page { overflow: hidden; border-radius: 20px; background: #fff; }
+    .pagecurl-page { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 20px; background: #fff; }
+    .pagecurl-page img, .pagecurl-page video { display: block; width: 100%; height: 100%; border-radius: 18px; object-fit: cover; }
+    .pagecurl-under { position: absolute; inset: 0; background: #fff; }
+    .live-photo-card > video { display: block; width: 100%; height: 100%; border-radius: 19px; object-fit: cover; }
+    .bounce-card.floating { animation: card-float 6.4s ease-in-out infinite; }
+    .bounce-card:focus-visible { outline: 3px solid #cfff24; outline-offset: 8px; }
+    .live-photo-center {
+      position: absolute;
+      z-index: 5;
+      left: 50.82%;
+      top: 47.82%;
+      transform: translate(-50%, -50%);
+      width: clamp(250px, 20vw, 310px);
+      aspect-ratio: 1189 / 1600;
+      perspective: 1100px;
+      pointer-events: auto;
+    }
+    .live-photo-center .still-photo-card {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1189 / 1600;
+      background: #fff;
+      border: 5px solid #fff;
+      transform-style: preserve-3d;
+      transform: rotate(var(--card-rotation)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(var(--tilt-scale,var(--card-scale,1)));
+      transition: transform .22s ease, box-shadow .22s ease;
+      box-shadow: 0 20px 42px rgba(0,0,0,.5);
+      will-change: transform;
+    }
+    .live-photo-center .still-photo-card::after { content: ""; position: absolute; z-index: 10; inset: 5px; border-radius: 14px; background: radial-gradient(ellipse at var(--tilt-glare-x,50%) var(--tilt-glare-y,50%), rgba(255,255,255,.6), transparent 56%); mix-blend-mode: screen; opacity: var(--tilt-glare,0); transition: opacity .18s ease; pointer-events: none; }
+    .bounce-cards.entered .live-photo-center .still-photo-card:not(.arrived) { animation-name: still-card-arrive; }
+    .still-photo-card.is-active { --card-scale: 1.12; }
+    @keyframes still-card-arrive {
+      0% { opacity: 0; transform: rotate(-7deg) scale(.68); }
+      72% { opacity: 1; transform: rotate(calc(var(--card-rotation) + 3deg)) scale(1.06); }
+      100% { opacity: 1; transform: rotate(var(--card-rotation)) scale(1); }
+    }
+    .event-link-bubble {
+      position: absolute;
+      z-index: 12;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      width: min(360px, 55vw);
+      padding: 13px 17px 15px;
+      border: 1px solid rgba(27,31,26,.18);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 7px 22px rgba(0,0,0,.28);
+      color: #171914;
+      font-family: "Arial Black", "PingFang SC", system-ui, sans-serif;
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 900;
+      line-height: 1.35;
+      text-align: center;
+      text-decoration: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      translate: -50% 8px;
+      transform: scale(.88) rotate(-4deg);
+      transition: opacity .2s ease, translate .24s ease, transform .24s ease, visibility .2s;
+    }
+    .event-link-bubble::after {
+      position: absolute;
+      left: 24px;
+      bottom: -12px;
+      width: 22px;
+      height: 15px;
+      background: #fff;
+      clip-path: polygon(0 0,100% 0,0 100%);
+      content: "";
+      filter: drop-shadow(-1px 1px 0 rgba(27,31,26,.16)) drop-shadow(0 3px 2px rgba(0,0,0,.12));
+    }
+    .event-link-bubble small { display: block; margin-top: 4px; font-family: system-ui, sans-serif; font-size: .68em; font-weight: 700; overflow-wrap: anywhere; }
+    .event-read-more { position: absolute; z-index: 12; top: calc(100% + 11px); left: 50%; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 15px; border: 1px solid rgba(255,243,210,.82); border-radius: 999px; background: #fff3d2; color: #171914; font: 800 10px/1 Inter, system-ui, sans-serif; letter-spacing: .13em; text-decoration: none; text-transform: uppercase; white-space: nowrap; transform: translateX(-50%); transition: background-color .2s ease, color .2s ease, transform .2s ease; cursor: pointer; }
+    .event-read-more:hover, .event-read-more:focus-visible { background: #fff; color: #171914; transform: translateX(-50%) translateY(-2px); }
+    .live-photo-center:hover .event-link-bubble,
+    .live-photo-center:focus-within .event-link-bubble {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      translate: -50% 0;
+      transform: scale(1) rotate(0);
+      animation: event-bubble-wobble .46s ease-in-out;
+    }
+    @keyframes event-bubble-wobble {
+      0% { rotate: 0deg; }
+      28% { rotate: -3deg; }
+      54% { rotate: 2deg; }
+      78% { rotate: -.8deg; }
+      100% { rotate: 0deg; }
+    }
+    .bounce-cards.entered .bounce-card:not(.arrived) { opacity: 1; animation: bounce-card-arrive 1.05s cubic-bezier(.28,1.25,.45,1) both; animation-delay: calc(.5s + var(--card-index) * .06s); }
+    .bounce-cards.entered .bounce-card.arrived { opacity: 1; }
+    .bounce-card:focus-visible { outline: 2px solid var(--lime); outline-offset: 5px; }
+    .bounce-card.is-active { z-index: 8; --card-scale: 1.08; }
+    @keyframes bounce-card-arrive {
+      0% { opacity: 0; transform: translate(-50%, -36%) rotate(0deg) scale(.58); }
+      70% { opacity: 1; transform: translate(-50%, calc(-50% - 14px)) rotate(var(--card-rotation)) scale(1.045); }
+      86% { opacity: 1; transform: translate(-50%, calc(-50% + 5px)) rotate(var(--card-rotation)) scale(.99); }
+      100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--card-rotation)) scale(1); }
+    }
+    .cow.falling-source { visibility: hidden !important; }
+    .falling-cow-layer { position: fixed; z-index: 100; inset: 0; overflow: hidden; pointer-events: none; }
+    .falling-cow { position: absolute; top: 0; left: 0; width: var(--cow-width); height: var(--cow-height); animation: cow-drop-bounce var(--fall-time, 1.15s) cubic-bezier(.42,0,.85,.55) var(--fall-delay, 0s) both; }
+    .falling-cow img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .falling-cow.mirror img { transform: scaleX(-1); }
+    @keyframes cow-drop-bounce {
+      0% { transform: translate3d(0,0,0); }
+      69% { transform: translate3d(0,var(--fall-approach),0); }
+      78% { transform: translate3d(0,var(--fall-distance),0); animation-timing-function: cubic-bezier(.18,.7,.3,1); }
+      86% { transform: translate3d(0,var(--fall-bounce),0); animation-timing-function: cubic-bezier(.45,0,.7,.5); }
+      93% { transform: translate3d(0,var(--fall-settle),0); animation-timing-function: cubic-bezier(.18,.7,.3,1); }
+      100% { transform: translate3d(0,var(--fall-distance),0); }
+    }
+    .site-name {
+      position: absolute;
+      top: clamp(24px, 5vh, 58px);
+      left: clamp(22px, 5vw, 76px);
+      color: var(--lime);
+      font-family: "Arial Black", "PingFang SC", "Heiti SC", system-ui, sans-serif;
+      font-size: clamp(22px, 2.5vw, 36px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-shadow: 0 2px 15px #000;
+    }
+    .site-chrome {
+      position: fixed;
+      z-index: 80;
+      inset: 0;
+      pointer-events: none;
+    }
+    .title-sticker {
+      position: absolute;
+      z-index: 3;
+      left: clamp(22px, 5vw, 76px);
+      top: clamp(86px, 14vh, 160px);
+      display: block;
+      width: clamp(260px, 32vw, 500px);
+      height: auto;
+      margin: 0;
+    }
+    .title-sticker img { display: block; width: 100%; height: auto; transform: scaleY(.88); transform-origin: top left; }
+    .portrait-sticker {
+      position: absolute;
+      z-index: 6;
+      top: clamp(160px, 22vh, 270px);
+      right: clamp(130px, 17vw, 260px);
+      width: clamp(120px, 12vw, 200px);
+      height: auto;
+      pointer-events: auto;
+      user-select: none;
+      transform-origin: 50% 82%;
+    }
+    .portrait-sticker.reaction { width: clamp(110px, 11vw, 184px); }
+    .portrait-sticker:hover { animation: portrait-sticker-shake .46s ease-in-out; }
+    .portrait-bubble {
+      position: absolute;
+      z-index: 7;
+      top: clamp(110px, 14vh, 176px);
+      right: clamp(30px, 7.5vw, 116px);
+      max-width: min(260px, 38vw);
+      padding: 13px 18px 14px;
+      border: 1px solid rgba(27,31,26,.18);
+      border-radius: 14px;
+      background: #fff;
+      color: #171914;
+      box-shadow: 0 7px 22px rgba(0,0,0,.28);
+      font-family: "Arial Black", "PingFang SC", system-ui, sans-serif;
+      font-size: clamp(14px, 1.35vw, 18px);
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: .02em;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(.72) rotate(-8deg);
+      transform-origin: 78% 100%;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .portrait-bubble.latte-shift { translate: -36px 0; }
+    .portrait-bubble::after {
+      position: absolute;
+      left: 22px;
+      bottom: -12px;
+      width: 22px;
+      height: 15px;
+      background: #fff;
+      clip-path: polygon(0 0,100% 0,0 100%);
+      content: "";
+      filter: drop-shadow(-1px 1px 0 rgba(27,31,26,.16)) drop-shadow(0 3px 2px rgba(0,0,0,.12));
+    }
+    .portrait-bubble.visible { visibility: visible; animation: bubble-pop .48s cubic-bezier(.18,.8,.25,1.2) both, gentle-float 6.2s .8s ease-in-out infinite; }
+    .ufo {
+      position: absolute;
+      z-index: 8;
+      top: clamp(20px, 4vh, 52px);
+      left: 50%;
+      width: clamp(190px, 23vw, 360px);
+      height: auto;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 7px 17px rgba(0,0,0,.5));
+      animation: ufo-float 5.5s ease-in-out infinite;
+    }
+    .beam {
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform-origin: 50% 0;
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+    }
+    .beam.active { opacity: 1; }
+    .beam-aura, .beam-haze, .beam-fill, .beam-core, .beam-grain {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 100%;
+      transform: translateX(-50%);
+      clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+    }
+    .beam-aura {
+      width: var(--beam-aura, 260px);
+      background: linear-gradient(180deg, rgba(188,255,53,.3), rgba(166,255,0,.38) 62%, rgba(166,255,0,.08));
+      filter: blur(34px);
+      mix-blend-mode: screen;
+    }
+    .beam-haze {
+      width: var(--beam-haze-width, 225px);
+      background:
+        radial-gradient(ellipse at 35% 23%, rgba(232,255,171,.4), transparent 42%),
+        radial-gradient(ellipse at 64% 52%, rgba(188,255,81,.34), transparent 46%),
+        radial-gradient(ellipse at 43% 81%, rgba(210,255,122,.32), transparent 41%);
+      background-size: 170% 135%;
+      background-position: 0% 50%;
+      filter: blur(16px);
+      opacity: .9;
+      mix-blend-mode: screen;
+      animation: haze-drift 7s ease-in-out infinite alternate;
+    }
+    .beam-fill {
+      width: var(--beam-width, 150px);
+      background: linear-gradient(180deg, rgba(226,255,150,.65), rgba(166,255,0,.42) 42%, rgba(137,255,0,.24) 82%, rgba(137,255,0,.04));
+      filter: blur(13px);
+      mix-blend-mode: screen;
+    }
+    .beam-core {
+      width: var(--beam-core, 38px);
+      background: linear-gradient(180deg, rgba(236,255,179,.9), rgba(183,255,49,.52) 55%, rgba(170,255,0,.12));
+      filter: blur(8px);
+      mix-blend-mode: screen;
+    }
+    .beam-grain {
+      width: var(--beam-width, 150px);
+      background-image:
+        radial-gradient(circle, rgba(226,255,143,.58) 0 1px, transparent 1.7px),
+        radial-gradient(circle, rgba(179,255,66,.42) 0 1.2px, transparent 1.9px),
+        radial-gradient(circle, rgba(241,255,188,.36) 0 .8px, transparent 1.5px);
+      background-size: 37px 53px, 61px 79px, 29px 43px;
+      background-position: 0 0, 17px 24px, 8px 12px;
+      filter: blur(.35px);
+      opacity: .54;
+      mix-blend-mode: screen;
+      animation: grain-drift 9s linear infinite;
+    }
+    .beam-tip {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 70%;
+      width: 170px;
+      height: 42px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(219,255,112,.9) 0%, rgba(154,255,0,.5) 40%, rgba(154,255,0,0) 74%);
+      filter: blur(11px);
+      opacity: 0;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .beam-tip.active { opacity: 1; }
+    .hill {
+      position: absolute;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hill-wide {
+      z-index: 3;
+      left: 0;
+      /* Let the terrain use a taller source silhouette, while only the
+         bottom third of the scene remains visible. This preserves the
+         rolling ridge instead of flattening it to the viewport ratio. */
+      bottom: -24.667svh;
+      width: 100vw;
+      height: 58svh;
+      object-fit: fill;
+      filter: drop-shadow(0 -4px 11px rgba(0,0,0,.19));
+    }
+    .cow {
+      position: absolute;
+      z-index: 5;
+      left: var(--cow-x, 50%);
+      bottom: var(--cow-y, 3vh);
+      height: auto;
+      filter: drop-shadow(0 7px 8px rgba(0,0,0,.28));
+      transform: translateX(-50%);
+      transform-origin: center bottom;
+      animation: cow-bob 4.7s ease-in-out infinite;
+      user-select: none;
+    }
+    .cow[data-size="large"] { scale: 1.22; }
+    .cow[data-size="medium"] { scale: 1; }
+    .cow[data-size="small"] { scale: .82; }
+    .cow[data-recovering="true"] { pointer-events: none; }
+    .cow.targeted {
+      z-index: 7;
+      filter: drop-shadow(0 0 7px rgba(199,255,61,.95)) drop-shadow(0 0 19px rgba(151,255,0,.76));
+      animation: cow-bob 4.7s ease-in-out infinite, cow-lock-pulse .7s ease-in-out infinite alternate;
+    }
+    .cow.abducting {
+      z-index: 8;
+      animation: none;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px rgba(201,255,61,.95)) drop-shadow(0 0 26px rgba(151,255,0,.85));
+    }
+    .cow-front { width: clamp(54px, 5.7vw, 92px); }
+    .cow-graze { width: clamp(64px, 6.5vw, 105px); }
+    .cow-side { width: clamp(60px, 6vw, 98px); }
+    .cow-boots { width: clamp(54px, 5.7vw, 92px); }
+    .cow-flying { width: clamp(66px, 6.5vw, 105px); transform: translateX(-50%) rotate(-3deg); }
+    .cow.mirror { transform: translateX(-50%) scaleX(-1); }
+    .cow-flying.mirror { transform: translateX(-50%) scaleX(-1) rotate(-3deg); }
+    .cow.abducting { left: auto; bottom: auto; }
+    .top-right-ui {
+      position: absolute;
+      z-index: 10;
+      top: clamp(230px, 34vh, 340px);
+      right: calc(clamp(130px, 17vw, 260px) + clamp(120px, 12vw, 200px) + 18px);
+      display: flex;
+      align-items: center;
+    }
+    .header-actions {
+      position: absolute;
+      top: clamp(22px, 4vh, 48px);
+      right: clamp(22px, 4vw, 60px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .header-action {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      color: var(--cream);
+      border: 1px solid rgba(255,243,210,.82);
+      background: transparent;
+      box-shadow: 0 5px 18px rgba(0,0,0,.18);
+      text-decoration: none;
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+      will-change: transform;
+    }
+    .header-action-label, .header-action-icon { position: relative; z-index: 1; }
+    .header-action-pill {
+      min-width: 158px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      color: #171717;
+      border-color: #ff8eaa;
+      background: #ff8eaa;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .18em;
+      transition: transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease, background-color 0s, color 0s, border-color 0s;
+    }
+    .header-action-pill:hover, .header-action-pill:focus-visible {
+      color: #171717;
+      border-color: #fff;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(255,255,255,.2);
+      transform: rotate(-3deg) translateY(-2px);
+    }
+    .header-action-circle {
+      width: 50px;
+      height: 50px;
+      overflow: hidden;
+      border-radius: 50%;
+      padding: 0;
+      appearance: none;
+      cursor: pointer;
+      color: #171717;
+      border-color: #ffd45c;
+      background: #ffd45c;
+      transition: transform .38s cubic-bezier(.18,.76,.24,1), box-shadow .38s ease, color .25s ease;
+    }
+    .header-action-circle::before {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #fff;
+      clip-path: ellipse(0% 0% at 50% 8%);
+      content: "";
+      transition: clip-path .48s cubic-bezier(.16,.78,.25,1);
+    }
+    .header-action-circle:hover, .header-action-circle:focus-visible {
+      color: #171717;
+      box-shadow: 0 8px 22px rgba(255,255,255,.24);
+      transform: rotate(9deg) translateY(-2px);
+    }
+    .header-action-circle[aria-expanded="true"] { color: #171717; box-shadow: 0 8px 22px rgba(255,255,255,.24); }
+    .header-action-circle:hover::before, .header-action-circle:focus-visible::before {
+      clip-path: ellipse(82% 100% at 50% 65%);
+    }
+    .header-action-circle[aria-expanded="true"]::before { clip-path: ellipse(82% 100% at 50% 65%); }
+    .header-action:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+    .header-action-icon { display: block; width: 17px; height: 17px; }
+    .header-action-icon line { stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+    .menu-line { transform-box: fill-box; transform-origin: center; transition: transform .3s ease, opacity .2s ease; }
+    .header-action-circle[aria-expanded="true"] .menu-line:first-child { transform: translateY(4.25px) rotate(45deg); }
+    .header-action-circle[aria-expanded="true"] .menu-line:nth-child(2) { opacity: 0; }
+    .header-action-circle[aria-expanded="true"] .menu-line:last-child { transform: translateY(-4.25px) rotate(-45deg); }
+    .directory-curtain {
+      position: fixed;
+      z-index: 70;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      width: 100%;
+      height: 100svh;
+      overflow: hidden;
+      color: var(--cream);
+      background: #292929;
+      border: 0;
+      box-shadow: none;
+      visibility: hidden;
+      transform: translateY(-101%);
+      transition: transform .78s cubic-bezier(.2,.78,.18,1), visibility 0s linear .78s;
+      pointer-events: none;
+    }
+    .directory-curtain::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10,10,10,.1), transparent 47%, rgba(0,0,0,.05));
+      opacity: 1;
+      content: "";
+      pointer-events: none;
+    }
+    .directory-curtain.open {
+      visibility: visible;
+      transform: translateY(0);
+      transition: transform .78s cubic-bezier(.2,.78,.18,1), visibility 0s;
+      pointer-events: auto;
+    }
+    .directory-artwork-slot { position: relative; z-index: 1; display: flex; min-width: 0; height: 100%; align-items: flex-end; justify-content: flex-start; overflow: visible; }
+    .directory-artwork { display: block; width: min(47vw, 710px); height: 94svh; max-height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 12px 24px rgba(0,0,0,.25)); transform: translate(7%, 2%) scale(1.03) rotate(-15deg); transform-origin: left bottom; user-select: none; pointer-events: none; }
+    .directory-list {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(22px, 3vh, 34px);
+      padding: clamp(108px, 14vh, 158px) clamp(34px, 4.5vw, 86px) clamp(76px, 10vh, 108px) clamp(16px, 2vw, 36px);
+      transform: translateY(-4vh);
+    }
+    .directory-link {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: clamp(34px, 4.1vw, 64px) minmax(0,1fr);
+      align-items: center;
+      gap: clamp(8px, 1.7vw, 25px);
+      min-height: clamp(74px, 12vh, 116px);
+      padding: 8px clamp(16px, 2.2vw, 34px);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      color: var(--cream);
+      font-family: Inter, "Arial Black", system-ui, sans-serif;
+      font-size: clamp(26px, 3.6vw, 56px);
+      font-weight: 850;
+      line-height: .98;
+      letter-spacing: -.065em;
+      text-decoration: none;
+      transition: color .28s ease, border-color .35s ease, transform .42s cubic-bezier(.2,.8,.2,1);
+      overflow: hidden;
+    }
+    .directory-link::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: #fbfbf4;
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .48s cubic-bezier(.2,.78,.18,1);
+    }
+    .directory-link span { position: relative; z-index: 1; color: rgba(255,255,255,.48); font: 700 clamp(11px, 1.1vw, 16px)/1 Inter, system-ui, sans-serif; letter-spacing: -.02em; transition: color .28s ease; }
+    .directory-link .directory-title { color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; }
+    .directory-xhs-badge { align-self: flex-start; margin: clamp(12px, 2vh, 24px) 0 0 clamp(42px, 5vw, 78px); }
+    .directory-xhs-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; min-height: 40px; padding: 0 15px; border-radius: 999px; background: #ff2442; color: #fff; font: 850 15px/1 system-ui, sans-serif; letter-spacing: .05em; }
+    .directory-link:hover, .directory-link:focus-visible { color: var(--lime); border-color: transparent; transform: perspective(900px) translateX(-8px) rotateX(var(--menu-tilt-x,0deg)) rotateY(var(--menu-tilt-y,0deg)) rotateZ(-.9deg); outline: none; }
+    .directory-link:hover::before, .directory-link:focus-visible::before { transform: scaleX(1); }
+    .directory-link:hover span, .directory-link:focus-visible span { color: var(--lime); }
+    body.menu-open { overflow: hidden; }
+    .milk-counter {
+      display: flex;
+      align-items: center;
+      color: rgba(255,243,210,.78);
+    }
+    .milk-icon { display: block; width: 54px; height: 60px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.42)); transform-origin: 50% 82%; }
+    .milk-icon.shake { animation: milk-cup-shake .62s ease-in-out; }
+    @keyframes ufo-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+    @keyframes milk-cup-shake {
+      0%,100% { transform: rotate(0deg) translateY(0); }
+      18% { transform: rotate(-12deg) translateY(-2px); }
+      36% { transform: rotate(10deg) translateY(0); }
+      54% { transform: rotate(-7deg) translateY(-1px); }
+      72% { transform: rotate(5deg) translateY(0); }
+      88% { transform: rotate(-2deg); }
+    }
+    @keyframes portrait-sticker-shake {
+      0%, 100% { transform: rotate(0); }
+      22% { transform: rotate(-3deg) translateY(-2px); }
+      48% { transform: rotate(2.4deg) translateY(1px); }
+      72% { transform: rotate(-1.2deg); }
+    }
+    @keyframes bubble-pop {
+      0% { opacity: 0; transform: scale(.72) rotate(-8deg); }
+      38% { opacity: 1; transform: scale(1.08) rotate(5deg); }
+      56% { opacity: 1; transform: scale(.97) rotate(-3deg); }
+      74% { opacity: 1; transform: scale(1.025) rotate(1.5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes cow-bob { 0%,100% { margin-bottom: 0; } 50% { margin-bottom: 5px; } }
+    @keyframes cow-lock-pulse {
+      from { filter: drop-shadow(0 0 5px rgba(199,255,61,.72)) drop-shadow(0 0 12px rgba(151,255,0,.48)); }
+      to { filter: drop-shadow(0 0 9px rgba(220,255,112,1)) drop-shadow(0 0 24px rgba(151,255,0,.9)); }
+    }
+    @keyframes haze-drift {
+      from { background-position: 0% 45%; opacity: .48; }
+      to { background-position: 100% 58%; opacity: .72; }
+    }
+    @keyframes grain-drift {
+      from { background-position: 0 0, 17px 24px, 8px 12px; }
+      to { background-position: 23px 48px, -31px 68px, 27px -19px; }
+    }
+    @media (max-width: 700px) {
+      .scene { min-height: 520px; }
+      .page-two-stage { min-height: 520px; }
+      .page-two { min-height: 520px; }
+      .bounce-card { width: min(145px, 34vw); border-width: 4px; border-radius: 20px; }
+      .page-three-cow { left: 20%; top: 50%; width: min(36vw, 200px) !important; }
+      .page-three-headline { width: 94vw; font-size: clamp(38px, 9vw, 68px); line-height: .98; letter-spacing: -.05em; }
+      .bounce-card { width: min(118px, 30vw); }
+      .live-photo-card { width: min(112px, 28vw); }
+      .live-photo-center { left: 50.82%; top: 47.82%; width: min(68vw, 260px); }
+      .page-two-sticker.cow-entry { left: 19.38%; top: 57.8%; width: min(40vw, 220px); }
+      .page-two-sticker.duck-entry { left: 87.89%; top: 84.89%; width: min(22vw, 118px); }
+      .cow-entry-bubble { left: 18.53%; top: 23.19%; max-width: calc(100vw - 36px); padding: 12px 16px; font-size: 15px; white-space: normal; }
+      .cow-entry-bubble::after { left: 20px; }
+      .event-link-bubble { width: min(340px, calc(100vw - 28px)); padding: 11px 13px 13px; font-size: 14px; }
+      .page-two-cards .live-photo-card:nth-child(1) { --card-left: 70.11% !important; --card-top: 18.08% !important; }
+      .page-two-cards .live-photo-card:nth-child(2) { --card-left: 80.44% !important; --card-top: 43.3% !important; }
+      .page-two-cards .live-photo-card:nth-child(3) { --card-left: 71.62% !important; --card-top: 71.38% !important; }
+      .sticker-page { min-height: 520px; }
+      .sticker-page img { width: min(78vw, 430px); max-height: 72svh; }
+      .page-four-cow { left: auto; right: 2%; top: 67%; width: min(30vw, 150px) !important; }
+      .page-four-cow-bubble { right: 4%; top: 35%; width: min(300px, 72vw); padding: 12px 15px; font-size: 15px; }
+      .page-four-cow-bubble::after { right: 24px; }
+      .prototype-bubble { max-width: min(300px, calc(100vw - 32px)); padding: 10px 12px; font-size: 13px; }
+      .profile-modal { padding: 2vh 3vw; }
+      .profile-modal img { max-width: 94vw; max-height: 94vh; }
+      .event-details-modal { padding: 2vh 3vw; }
+      .page-four-details-modal { padding: 2vh 3vw; }
+      .page-four-details-panel { grid-template-columns: 1fr; gap: 10px; width: 94vw; max-height: 96vh; padding: 12px; border-width: 4px; border-radius: 17px; }
+      .page-four-details-image { max-height: 43vh; border-radius: 10px; }
+      .page-four-details-copy { padding: 10px 4px 4px; font-size: 13px; }
+      .directory-xhs-badge { margin-left: 29px; }
+      .directory-xhs-icon { min-width: 88px; min-height: 35px; font-size: 13px; }
+      .event-details-panel { width: 94vw; max-height: 96vh; padding: 10px; border-width: 4px; border-radius: 17px; }
+      .event-details-images { gap: 7px; }
+      .event-details-images img { max-height: 42vh; border-radius: 7px; }
+      .event-details-copy { padding: 13px 4px 3px; font-size: 13px; }
+      .event-copy-button { padding: 8px 10px; font-size: 11px; }
+      .site-name { top: 24px; left: 18px; font-size: 22px; }
+      .ufo { top: 72px; width: clamp(170px, 48vw, 245px); }
+      .top-right-ui { top: 51vh; right: calc(40px + min(22vw, 100px) + 12px); }
+      .header-actions { gap: 7px; }
+      .header-action-pill { min-width: 112px; min-height: 42px; padding: 0 13px; font-size: 8px; letter-spacing: .12em; }
+      .header-action-circle { width: 43px; height: 43px; }
+      .directory-curtain { grid-template-columns: minmax(0, .58fr) minmax(0, 1fr); }
+      .directory-artwork { width: 57vw; height: 72svh; transform: translate(-8%, 1%) scale(1.08) rotate(-15deg); }
+      .directory-list { gap: clamp(16px, 2.2vh, 20px); padding: 88px 13px 64px 0; transform: translateY(-2vh); }
+      .directory-link { grid-template-columns: 24px minmax(0,1fr); gap: 5px; min-height: clamp(54px, 11vh, 78px); padding: 7px 8px; font-size: clamp(18px, 4.6vw, 30px); letter-spacing: -.055em; }
+      .directory-link span { font-size: 8px; }
+      .milk-counter { gap: 0; }
+      .milk-icon { width: 42px; height: 47px; }
+      .title-sticker { top: 17vh; left: 20px; width: min(84vw, 420px); }
+      .portrait-sticker { top: 46vh; right: 40px; width: min(22vw, 100px); }
+      .portrait-sticker.reaction { width: min(20vw, 92px); }
+      .portrait-bubble { top: 36vh; right: 14px; max-width: calc(100vw - 28px); padding: 10px 13px; font-size: 13px; }
+      .portrait-bubble::after { left: 16px; }
+      .cow-front, .cow-boots { width: clamp(46px, 14vw, 66px); }
+      .cow-graze, .cow-flying { width: clamp(52px, 16vw, 74px); }
+      .cow-side { width: clamp(49px, 15vw, 70px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/openpageflip/styles.css" />
+</head>
+<body>
+  <div class="site-chrome">
+    <div class="site-name">MEISHI</div>
+    <nav class="header-actions" aria-label="页面导航">
+      <button class="header-action header-action-circle" id="directory-toggle" type="button" aria-label="打开网站目录" aria-expanded="false" aria-controls="directory-curtain">
+        <svg class="header-action-icon" viewBox="0 0 20 20" aria-hidden="true"><line class="menu-line" x1="3" y1="5" x2="17" y2="5"></line><line class="menu-line" x1="3" y1="10" x2="17" y2="10"></line><line class="menu-line" x1="3" y1="15" x2="17" y2="15"></line></svg>
+      </button>
+      <a class="header-action header-action-pill" href="#page-two"><span class="header-action-label">EXPLORE THE FIELD</span></a>
+    </nav>
+  </div>
+  <nav class="directory-curtain" id="directory-curtain" aria-label="网站目录" aria-hidden="true">
+    <div class="directory-artwork-slot"><img class="directory-artwork" src="assets/menu-ufo-sticker.png" alt="复古彩色飞碟贴纸" /></div>
+    <div class="directory-list">
+      <a class="directory-link" href="#page-one"><span>01</span><span class="directory-title">首页</span></a>
+      <a class="directory-link" href="#page-two"><span>02</span><span class="directory-title">最近</span></a>
+      <a class="directory-link" href="#page-three"><span>03</span><span class="directory-title">Hackathon</span></a>
+      <a class="directory-link" href="#page-four"><span>04</span><span class="directory-title">How to AI 落地</span></a>
+      <div class="directory-xhs-badge" aria-label="小红书主页链接待补充"><span class="directory-xhs-icon" aria-hidden="true">小红书</span></div>
+    </div>
+  </nav>
+  <main class="scene" id="page-one" aria-label="星空下的奶牛草原">
+    <div class="top-right-ui">
+      <div class="milk-counter" aria-label="牛奶杯贴纸">
+        <img class="milk-icon" id="milk-cup-icon" src="assets/milk-cup-sticker.svg" alt="牛奶杯贴纸" />
+      </div>
+    </div>
+    <h1 class="title-sticker" aria-label="美式‘personal websites"><img src="assets/title-sticker-matte.png" alt="" /></h1>
+    <img class="portrait-sticker" src="assets/portrait-head-sticker.png" alt="复古哑光贴纸风格的人像" />
+    <div class="portrait-bubble" id="portrait-bubble" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="beam" aria-hidden="true">
+      <div class="beam-aura"></div>
+      <div class="beam-haze"></div>
+      <div class="beam-fill"></div>
+      <div class="beam-core"></div>
+      <div class="beam-grain"></div>
+    </div>
+    <div class="beam-tip" aria-hidden="true"></div>
+
+    <img class="hill hill-wide" src="assets/grass-wide-foreground.png" alt="宽幅草原前景贴纸" />
+
+    <img class="ufo" src="assets/ufo-saucer.png" alt="贴纸风格的飞碟" />
+    <div class="cow-field" aria-label="散布在草地上的十只奶牛">
+      <img class="cow cow-front" data-size="large" data-size-label="大" data-milk="5" src="assets/cow-front-horns.png" alt="大型正面奶牛贴纸" />
+      <img class="cow cow-front mirror" data-size="medium" data-size-label="中" data-milk="3" src="assets/cow-front-horns.png" alt="中型镜像正面奶牛贴纸" />
+      <img class="cow cow-graze" data-size="small" data-size-label="小" data-milk="2" src="assets/cow-grazing.png" alt="小型吃草奶牛贴纸" />
+      <img class="cow cow-graze mirror" data-size="medium" data-size-label="中" data-milk="3" src="assets/cow-grazing.png" alt="中型镜像吃草奶牛贴纸" />
+      <img class="cow cow-side" data-size="large" data-size-label="大" data-milk="5" src="assets/cow-side.png" alt="大型侧身奶牛贴纸" />
+      <img class="cow cow-side mirror" data-size="small" data-size-label="小" data-milk="2" src="assets/cow-side.png" alt="小型镜像侧身奶牛贴纸" />
+      <img class="cow cow-boots" data-size="medium" data-size-label="中" data-milk="3" src="assets/cow-boots.png" alt="中型穿靴奶牛贴纸" />
+      <img class="cow cow-boots mirror" data-size="small" data-size-label="小" data-milk="2" src="assets/cow-boots.png" alt="小型镜像穿靴奶牛贴纸" />
+      <img class="cow cow-flying" data-size="medium" data-size-label="中" data-milk="3" src="assets/cow-flying.png" alt="中型飞牛贴纸" />
+      <img class="cow cow-flying mirror" data-size="small" data-size-label="小" data-milk="2" src="assets/cow-flying.png" alt="小型镜像飞牛贴纸" />
+    </div>
+  </main>
+  <section class="page-two-stage" aria-label="第二页星空场景">
+    <div class="page-two" id="page-two">
+      <div class="page-two-fallen-herd" id="page-two-fallen-herd" aria-label="从第一页落下的奶牛"></div>
+      <div class="page-two-stickers" id="page-two-stickers">
+        <img class="page-two-sticker cow-entry" src="assets/cow-tongue-sticker.png" alt="" />
+        <img class="page-two-sticker duck-entry" src="assets/duck-retro-cutout.png" alt="" />
+        <div class="cow-entry-bubble" role="note">What’s this guy been up to lately?</div>
+      </div>
+      <div class="bounce-cards page-two-cards" id="page-two-cards" aria-label="三张实况照片卡片">
+        <div class="bounce-card live-photo-card" tabindex="0" aria-label="实况照片一循环播放" style="--card-index:0;--card-left:70.11%;--card-top:18.08%;--card-rotation:-5deg"><video src="assets/live-photo-01.mp4" poster="assets/live-photo-01-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="实况照片一循环视频"></video></div>
+        <div class="bounce-card live-photo-card" tabindex="0" aria-label="实况照片二循环播放" style="--card-index:1;--card-left:80.44%;--card-top:43.3%;--card-rotation:5deg"><video src="assets/live-photo-02.mp4" poster="assets/live-photo-02-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="实况照片二循环视频"></video></div>
+        <div class="bounce-card live-photo-card" tabindex="0" aria-label="实况照片三循环播放" style="--card-index:2;--card-left:71.62%;--card-top:71.38%;--card-rotation:-3deg"><video src="assets/live-photo-03.mp4" poster="assets/live-photo-03-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="实况照片三循环视频"></video></div>
+        <div class="live-photo-center">
+          <div class="event-link-bubble" role="note">12.19杭州一起玩硬件！🧩</div>
+          <div class="bounce-card still-photo-card" tabindex="0" aria-label="活动宣传照片，鼠标移到边缘可掀起纸页" style="--card-index:3;--card-left:30.8%;--card-top:21.36%;--card-rotation:1deg"><div class="pagecurl-book"><div class="pagecurl-page"><img src="assets/gallery-05.jpg" alt="观点跃迁活动海报" /></div><div class="pagecurl-page pagecurl-under" aria-hidden="true"></div></div></div>
+          <button class="event-read-more" id="event-read-more" type="button" aria-haspopup="dialog" aria-controls="event-details-modal">read more</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sticker-page" id="page-three" aria-label="第三页打样照片">
+    <h2 class="page-three-headline">Hold onto<br><span class="exploration">exploration,</span><br><span class="inspiration">inspiration</span><br>and <span class="creativity">creativity.</span></h2>
+    <img class="page-three-cow" src="assets/cow-horns-sticker.png" alt="牛角奶牛贴纸" />
+    <div class="bounce-cards page-three-cards" id="page-three-cards" aria-label="工厂打样照片">
+      <div class="bounce-card prototype-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="工厂打样照片一，点击查看美式主页图片" style="--card-index:0;--card-left:71.78%;--card-top:32.59%;--card-rotation:30deg"><img src="assets/gallery-01.jpg" alt="办公区海报与空间" /><span class="prototype-bubble">工厂打样中🔧···关注我获得首批用户体验资格。</span></div>
+      <div class="bounce-card prototype-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="工厂打样照片二，点击查看美式主页图片" style="--card-index:1;--card-left:80.63%;--card-top:81.3%;--card-rotation:-6deg"><img src="assets/gallery-04.jpg" alt="活动团队合影" /><span class="prototype-bubble">去留之间，自在由我🪽。</span></div>
+    </div>
+  </section>
+  <section class="sticker-page" id="page-four" aria-label="第四页照片与蝴蝶结奶牛贴纸">
+    <div class="page-four-cow-bubble page-four-fixed-position" style="--layout-x:84.04%;--layout-y:27.12%" role="note">How do we apply AI to real business use cases?</div>
+    <img class="page-four-cow page-four-fixed-position" style="--layout-x:87.49%;--layout-y:57.04%" src="assets/cow-bow-sticker.png" alt="蝴蝶结奶牛贴纸" />
+    <img class="page-four-ufo page-four-fixed-position" style="--layout-x:44.63%;--layout-y:86.48%" src="assets/ufo-saucer.png" alt="飞碟贴纸" />
+    <img class="page-four-fry" id="page-four-fry" src="assets/page-four-fry-sticker.png" alt="" aria-hidden="true" />
+    <div class="bounce-cards page-four-cards" id="page-four-cards" aria-label="第四页的五张照片卡片">
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Meoo 产品与试用用户笔记，点击阅读更多" style="--card-index:0;--card-left:19.77%;--card-top:28.91%;--card-rotation:-8deg"><img src="assets/folder-photo-01.jpg" alt="Meoo 产品与试用用户笔记" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="AI 代码改造笔记，点击阅读更多" style="--card-index:1;--card-left:61.43%;--card-top:34.14%;--card-rotation:5deg"><img src="assets/folder-photo-02.jpg" alt="AI 代码改造笔记" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Meoo 业务案例笔记，点击阅读更多" style="--card-index:2;--card-left:14.95%;--card-top:67.95%;--card-rotation:-4deg"><img src="assets/folder-photo-03.jpg" alt="Meoo 业务案例笔记" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="AP SARA 大会演讲现场，点击阅读更多" style="--card-index:3;--card-left:30.8%;--card-top:20.91%;--card-rotation:6deg"><img src="assets/gallery-02.jpg" alt="AP SARA 大会演讲现场" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="户外活动记录，点击阅读更多" style="--card-index:4;--card-left:42.34%;--card-top:20.17%;--card-rotation:-5deg"><img src="assets/gallery-03.jpg" alt="户外活动记录" /><span class="page-four-card-bubble">嘻嘻</span></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="8550 现场照片，点击阅读更多" style="--card-index:5;--card-left:72.33%;--card-top:70.03%;--card-rotation:4deg"><img src="assets/page-four-8550.jpg" alt="活动现场照片" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="IMG 0902 照片，点击阅读更多" style="--card-index:6;--card-left:70.4%;--card-top:46.84%;--card-rotation:-6deg"><img src="assets/page-four-img-0902.jpg" alt="活动与机器人合影" /><span class="page-four-card-bubble">乌镇互联网大会</span></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="IMG 0650 照片，点击阅读更多" style="--card-index:7;--card-left:13.98%;--card-top:45.78%;--card-rotation:3deg"><img src="assets/page-four-img-0650.jpg" alt="活动现场照片" /></div>
+      <div class="bounce-card" tabindex="0" role="button" aria-haspopup="dialog" aria-label="8553 团队照片，点击阅读更多" style="--card-index:8;--card-left:51.72%;--card-top:15.99%;--card-rotation:-3deg"><img src="assets/page-four-8553.jpg" alt="团队与机器人合影" /></div>
+    </div>
+  </section>
+  <div class="page-four-details-modal" id="page-four-details-modal" role="dialog" aria-modal="true" aria-label="第四页卡片详情" aria-hidden="true">
+    <article class="page-four-details-panel">
+      <button class="page-four-detail-close" id="page-four-detail-close" type="button" aria-label="关闭详情">×</button>
+      <img class="page-four-details-image" id="page-four-details-image" src="" alt="" />
+      <div class="page-four-details-copy">
+        <p id="page-four-details-text"></p>
+        <a class="page-four-detail-link" id="page-four-details-url" href="" target="_blank" rel="noopener noreferrer" hidden></a>
+        <div class="page-four-detail-actions"><a id="page-four-details-open" href="" target="_blank" rel="noopener noreferrer" hidden>打开链接</a><button id="page-four-details-copy" type="button" hidden>复制链接</button></div>
+      </div>
+    </article>
+  </div>
+  <div class="profile-modal" id="profile-modal" role="dialog" aria-modal="true" aria-label="美式的小红书主页图片" aria-hidden="true">
+    <img src="assets/meishi-profile.jpg" alt="美式的小红书主页截图" />
+  </div>
+  <div class="event-details-modal" id="event-details-modal" role="dialog" aria-modal="true" aria-label="12月19日杭州一起玩硬件活动信息" aria-hidden="true">
+    <div class="event-details-panel">
+      <div class="event-details-images">
+        <img src="assets/event-details-01.jpg" alt="活动时间地点、分享嘉宾和活动收获介绍" />
+        <img src="assets/event-details-02.jpg" alt="适合参加的朋友与活动福利介绍" />
+      </div>
+      <div class="event-details-copy">
+        <strong>12.19杭州一起玩硬件！🧩</strong>
+        <p class="event-details-url-row"><span class="event-details-url">https://xhslink.com/o/5L6UFWeRKOo</span><button class="event-copy-button" id="event-copy-button" type="button">点击一下复制</button></p>
+        <p>先复制一下，然后去【小红书】搜索查看笔记。</p>
+      </div>
+    </div>
+  </div>
+  <script src="assets/openpageflip/index.iife.js"></script>
+  <script>
+    const pageFour = document.querySelector('#page-four');
+    const pageFourUfo = document.querySelector('#page-four .page-four-ufo');
+    const pageFourFry = document.querySelector('#page-four-fry');
+    const placePageFourFry = () => {
+      if (!pageFour || !pageFourUfo || !pageFourFry) return;
+      const pageRect = pageFour.getBoundingClientRect();
+      const ufoRect = pageFourUfo.getBoundingClientRect();
+      const width = pageFourFry.offsetWidth;
+      const height = width * pageFourFry.naturalHeight / pageFourFry.naturalWidth;
+      const anchorX = ufoRect.left + ufoRect.width / 2 - pageRect.left;
+      const anchorY = ufoRect.top + ufoRect.height * .09 - pageRect.top;
+      pageFourFry.style.left = `${anchorX - width * .04}px`;
+      pageFourFry.style.top = `${anchorY - height * .96}px`;
+    };
+    const aimPageFourFry = event => {
+      if (!pageFourFry) return;
+      const pageRect = pageFour.getBoundingClientRect();
+      const pivotX = pageRect.left + parseFloat(pageFourFry.style.left) + pageFourFry.offsetWidth * .04;
+      const pivotY = pageRect.top + parseFloat(pageFourFry.style.top) + pageFourFry.offsetHeight * .96;
+      const pointerAngle = Math.atan2(event.clientY - pivotY, event.clientX - pivotX) * 180 / Math.PI;
+      const deltaFromUp = ((pointerAngle + 90 + 540) % 360) - 180;
+      const softenedAngle = -45 + deltaFromUp * .4;
+      pageFourFry.style.setProperty('--fry-angle', `${softenedAngle}deg`);
+    };
+    pageFour.addEventListener('pointermove', aimPageFourFry, { passive: true });
+    window.addEventListener('resize', placePageFourFry, { passive: true });
+    pageFourUfo.addEventListener('load', placePageFourFry, { once: true });
+    pageFourFry.addEventListener('load', placePageFourFry, { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(placePageFourFry));
+    const pageFourDetailsModal = document.querySelector('#page-four-details-modal');
+    const pageFourDetailClose = document.querySelector('#page-four-detail-close');
+    const pageFourDetailsImage = document.querySelector('#page-four-details-image');
+    const pageFourDetailsText = document.querySelector('#page-four-details-text');
+    const pageFourDetailsUrl = document.querySelector('#page-four-details-url');
+    const pageFourDetailsOpen = document.querySelector('#page-four-details-open');
+    const pageFourDetailsCopy = document.querySelector('#page-four-details-copy');
+    const pageFourStories = [
+      { text: '等到老板打烊，她谈下了第一个真实用户试用 AI 应用做... 复制后直奔【小红书】，笔记等你来翻~', url: 'https://xhslink.com/o/3IaYkoYmxhM' },
+      { text: '让AI改一个功能，它“顺便”改崩了别的🥲 让 AI 改核销... 复制后直奔【小红书】，笔记等你来翻~', url: 'https://xhslink.com/o/5mDQMD94tmf' },
+      { text: '', url: 'https://mp.weixin.qq.com/s/LCow44TOI0J-HjINToYWtQ' },
+      { text: '在云栖大会分享了自己的vibe作品。打开【小红书】，这篇笔记超精彩！', url: 'https://xhslink.com/o/4EbO6A7vktm' },
+      { text: '嘻嘻' },
+      { text: '没错 我们在SheNices千人黑客松获奖了 第一次以选手身... 把文字复制下来，打开【小红书】查看详情。', url: 'https://xhslink.com/o/HBLFdftfQF' },
+      { text: '乌镇互联网大会' },
+      { text: '今天干货满满！大脑过载啦🤯 感谢佳一的邀请很难得的... 戳进【小红书】阅读这篇分享笔记~', url: 'https://xhslink.com/o/67vGFZJGOw' },
+      { text: 'Shenicest千人黑客松-我们48小时创造了聆灵 @SheNices... 复制一下，然后打开【小红书】就能看到啦！', url: 'https://xhslink.com/o/4MYVZCXdiba' }
+    ];
+    const openPageFourDetails = card => {
+      const cards = [...document.querySelectorAll('#page-four-cards .bounce-card')];
+      const index = cards.indexOf(card);
+      const story = pageFourStories[index];
+      const image = card.querySelector('img');
+      if (!story || !image) return;
+      pageFourDetailsImage.src = image.currentSrc || image.src;
+      pageFourDetailsImage.alt = image.alt;
+      pageFourDetailsText.textContent = story.text;
+      pageFourDetailsUrl.hidden = !story.url;
+      pageFourDetailsOpen.hidden = !story.url;
+      pageFourDetailsCopy.hidden = !story.url;
+      if (story.url) {
+        pageFourDetailsUrl.href = story.url;
+        pageFourDetailsUrl.textContent = story.url;
+        pageFourDetailsOpen.href = story.url;
+        pageFourDetailsCopy.dataset.copyUrl = story.url;
+      }
+      pageFourDetailsModal.classList.add('open');
+      pageFourDetailsModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('page-four-details-open');
+    };
+    const closePageFourDetails = () => {
+      pageFourDetailsModal.classList.remove('open');
+      pageFourDetailsModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('page-four-details-open');
+    };
+    document.querySelectorAll('#page-four-cards .bounce-card').forEach(card => {
+      card.addEventListener('click', () => openPageFourDetails(card));
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPageFourDetails(card); }
+      });
+    });
+    pageFourDetailClose.addEventListener('click', closePageFourDetails);
+    pageFourDetailsModal.addEventListener('click', event => {
+      if (event.target === pageFourDetailsModal) closePageFourDetails();
+    });
+    pageFourDetailsCopy.addEventListener('click', async () => {
+      const url = pageFourDetailsCopy.dataset.copyUrl;
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(url);
+        else {
+          const input = document.createElement('textarea');
+          input.value = url;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand('copy');
+          input.remove();
+          if (!copied) throw new Error('Copy command failed');
+        }
+        pageFourDetailsCopy.textContent = '已复制';
+      } catch { pageFourDetailsCopy.textContent = '复制失败'; }
+      window.setTimeout(() => { pageFourDetailsCopy.textContent = '复制链接'; }, 1600);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && pageFourDetailsModal.classList.contains('open')) closePageFourDetails();
+    });
+
+    const directoryToggle = document.querySelector('#directory-toggle');
+    const directoryCurtain = document.querySelector('#directory-curtain');
+    const closeDirectory = (restoreFocus = false) => {
+      directoryCurtain.classList.remove('open');
+      directoryCurtain.setAttribute('aria-hidden', 'true');
+      directoryToggle.setAttribute('aria-expanded', 'false');
+      directoryToggle.setAttribute('aria-label', '打开网站目录');
+      document.body.classList.remove('menu-open');
+      if (restoreFocus) directoryToggle.focus();
+    };
+    directoryToggle.addEventListener('click', () => {
+      const open = directoryToggle.getAttribute('aria-expanded') !== 'true';
+      if (!open) {
+        closeDirectory();
+        return;
+      }
+      directoryCurtain.classList.add('open');
+      directoryCurtain.setAttribute('aria-hidden', 'false');
+      directoryToggle.setAttribute('aria-expanded', 'true');
+      directoryToggle.setAttribute('aria-label', '关闭网站目录');
+      document.body.classList.add('menu-open');
+    });
+    directoryCurtain.querySelectorAll('.directory-link').forEach(link => {
+      link.addEventListener('click', () => closeDirectory());
+      link.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        const bounds = link.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        link.style.setProperty('--menu-tilt-x', `${(-y * 2.4).toFixed(2)}deg`);
+        link.style.setProperty('--menu-tilt-y', `${(x * 2.4).toFixed(2)}deg`);
+      });
+      link.addEventListener('pointerleave', () => {
+        link.style.removeProperty('--menu-tilt-x');
+        link.style.removeProperty('--menu-tilt-y');
+      });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && directoryToggle.getAttribute('aria-expanded') === 'true') closeDirectory(true);
+    });
+    const pageTwoStickers = document.querySelector('#page-two-stickers');
+    if (pageTwoStickers && 'IntersectionObserver' in window) {
+      const pageTwoStickerObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        pageTwoStickers.classList.add('entered');
+        pageTwoStickerObserver.disconnect();
+      }, { threshold: .18 });
+      pageTwoStickerObserver.observe(pageTwoStickers);
+    } else {
+      pageTwoStickers?.classList.add('entered');
+    }
+
+    const pageTwo = document.querySelector('#page-two');
+
+    document.querySelectorAll('.pagecurl-book').forEach(bookElement => {
+      // Keep live videos as real video elements; the page curl renderer snapshots DOM pages.
+      if (bookElement.querySelector('video')) return;
+      if (!window.OpenPageFlip?.createBook) return;
+      OpenPageFlip.createBook(bookElement, {
+        width: 240,
+        height: 288,
+        size: 'stretch',
+        layout: 'single',
+        startPage: 0,
+        click: 'off',
+        drag: false,
+        swipe: false,
+        hover: true,
+        shadows: true,
+        shadowOpacity: .48,
+        autoSize: false
+      });
+    });
+
+    const liveVideos = [...document.querySelectorAll('.page-two-cards video')];
+    const playLiveVideo = video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.playsInline = true;
+      if (video.paused) video.play().catch(() => {});
+    };
+    liveVideos.forEach(video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.addEventListener('canplay', () => playLiveVideo(video));
+      video.addEventListener('loadeddata', () => playLiveVideo(video), { once: true });
+      if (video.readyState >= 2) playLiveVideo(video);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) liveVideos.forEach(playLiveVideo);
+    });
+
+    const centerTiltCard = document.querySelector('.live-photo-center .still-photo-card');
+    const centerTiltFrame = document.querySelector('.live-photo-center');
+    centerTiltFrame.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const bounds = centerTiltFrame.getBoundingClientRect();
+      const px = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+      const py = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+      centerTiltCard.style.setProperty('--tilt-x', `${((.5 - py) * 24).toFixed(2)}deg`);
+      centerTiltCard.style.setProperty('--tilt-y', `${((px - .5) * 24).toFixed(2)}deg`);
+      centerTiltCard.style.setProperty('--tilt-scale', '1.05');
+      centerTiltCard.style.setProperty('--tilt-glare', '.5');
+      centerTiltCard.style.setProperty('--tilt-glare-x', `${(px * 100).toFixed(1)}%`);
+      centerTiltCard.style.setProperty('--tilt-glare-y', `${(py * 100).toFixed(1)}%`);
+    });
+    centerTiltFrame.addEventListener('pointerleave', () => {
+      ['--tilt-x','--tilt-y','--tilt-scale','--tilt-glare','--tilt-glare-x','--tilt-glare-y'].forEach(property => centerTiltCard.style.removeProperty(property));
+    });
+
+    const profileModal = document.querySelector('#profile-modal');
+    const openProfileModal = () => {
+      profileModal.classList.add('open');
+      profileModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('profile-modal-open');
+    };
+    const closeProfileModal = () => {
+      profileModal.classList.remove('open');
+      profileModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('profile-modal-open');
+    };
+    document.querySelectorAll('.prototype-card').forEach(card => {
+      card.addEventListener('click', openProfileModal);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProfileModal(); }
+      });
+    });
+    profileModal.addEventListener('click', event => {
+      if (event.target === profileModal) closeProfileModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && profileModal.classList.contains('open')) closeProfileModal();
+    });
+
+    const eventDetailsModal = document.querySelector('#event-details-modal');
+    const eventReadMore = document.querySelector('#event-read-more');
+    const eventCopyButton = document.querySelector('#event-copy-button');
+    const eventShareUrl = 'https://xhslink.com/o/5L6UFWeRKOo';
+    const openEventDetailsModal = () => {
+      eventDetailsModal.classList.add('open');
+      eventDetailsModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('event-details-open');
+    };
+    const closeEventDetailsModal = () => {
+      eventDetailsModal.classList.remove('open');
+      eventDetailsModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('event-details-open');
+    };
+    eventReadMore.addEventListener('click', openEventDetailsModal);
+    eventDetailsModal.addEventListener('click', event => {
+      if (event.target === eventDetailsModal) closeEventDetailsModal();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && eventDetailsModal.classList.contains('open')) closeEventDetailsModal();
+    });
+    eventCopyButton.addEventListener('click', async () => {
+      const originalLabel = '点击一下复制';
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(eventShareUrl);
+        } else {
+          const temporaryInput = document.createElement('textarea');
+          temporaryInput.value = eventShareUrl;
+          temporaryInput.setAttribute('readonly', '');
+          temporaryInput.style.position = 'fixed';
+          temporaryInput.style.opacity = '0';
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          const copied = document.execCommand('copy');
+          temporaryInput.remove();
+          if (!copied) throw new Error('Copy command failed');
+        }
+        eventCopyButton.textContent = '已复制';
+      } catch {
+        eventCopyButton.textContent = '复制失败，请手动复制';
+      }
+      window.setTimeout(() => { eventCopyButton.textContent = originalLabel; }, 1800);
+    });
+
+    document.querySelectorAll('.bounce-cards').forEach(bounceCards => {
+      const bounceCardItems = [...bounceCards.querySelectorAll('.bounce-card')];
+      const setActiveBounceCard = activeIndex => {
+        bounceCardItems.forEach((card, index) => card.classList.toggle('is-active', index === activeIndex));
+      };
+      bounceCardItems.forEach(card => {
+        card.addEventListener('pointerenter', () => setActiveBounceCard(Number(card.style.getPropertyValue('--card-index'))));
+        card.addEventListener('focus', () => setActiveBounceCard(Number(card.style.getPropertyValue('--card-index'))));
+        card.addEventListener('animationend', event => {
+          if (event.animationName === 'bounce-card-arrive' || event.animationName === 'still-card-arrive') {
+            card.classList.add('arrived');
+            if (!card.classList.contains('still-photo-card')) card.classList.add('floating');
+          }
+        });
+      });
+      bounceCards.addEventListener('pointerleave', () => setActiveBounceCard(null));
+      bounceCards.addEventListener('focusout', event => {
+        if (!bounceCards.contains(event.relatedTarget)) setActiveBounceCard(null);
+      });
+      if ('IntersectionObserver' in window) {
+        const bounceCardsObserver = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          bounceCards.classList.add('entered');
+          bounceCardsObserver.disconnect();
+        }, { threshold: .2 });
+        bounceCardsObserver.observe(bounceCards);
+      } else {
+        bounceCards.classList.add('entered');
+      }
+    });
+
+    // Shuffle ten pre-spaced field positions on each visit so the herd feels scattered
+    // while the cows stay within the grassy bottom third and avoid crowding.
+    const desktopSlots = [
+      [7, 3], [17, 12], [27, 6], [37, 17], [47, 9],
+      [57, 4], [67, 14], [77, 7], [87, 18], [95, 11]
+    ];
+    const mobileSlots = [
+      [10, 3], [30, 13], [50, 5], [70, 15], [90, 7],
+      [10, 16], [30, 6], [50, 18], [70, 9], [90, 19]
+    ];
+    const slots = matchMedia('(max-width: 700px)').matches ? mobileSlots : desktopSlots;
+    for (let i = slots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [slots[i], slots[j]] = [slots[j], slots[i]];
+    }
+    document.querySelectorAll('.cow').forEach((cow, index) => {
+      cow.style.setProperty('--cow-x', `${slots[index][0]}%`);
+      cow.style.setProperty('--cow-y', `${slots[index][1]}vh`);
+      cow.style.animationDelay = `${-Math.random() * 4.7}s`;
+    });
+
+    const scene = document.querySelector('.scene');
+    const ufo = document.querySelector('.ufo');
+    const beam = document.querySelector('.beam');
+    const beamTip = document.querySelector('.beam-tip');
+    let aimX = innerWidth * .5;
+    let aimY = innerHeight * .76;
+    let shownX = aimX;
+    let shownY = aimY;
+    let beamFrame = 0;
+
+    function drawBeam() {
+      beamFrame = 0;
+      const sceneRect = scene.getBoundingClientRect();
+      const ufoRect = ufo.getBoundingClientRect();
+      const sourceX = ufoRect.left + ufoRect.width * .5 - sceneRect.left;
+      const sourceY = ufoRect.top + ufoRect.height * .83 - sceneRect.top;
+      shownX += (aimX - shownX) * .19;
+      shownY += (aimY - shownY) * .19;
+      // The cursor sets a ray direction. Extend that ray to the lawn so aiming
+      // into the star field still sends the beam down to the grass.
+      const pointerX = shownX;
+      const pointerY = Math.max(sourceY + 55, shownY);
+      const rayX = pointerX - sourceX;
+      const rayY = pointerY - sourceY;
+      const landingY = Math.min(sceneRect.height - 8, Math.max(sourceY + 80, sceneRect.height * .98));
+      const extend = (landingY - sourceY) / rayY;
+      const landingX = sourceX + rayX * extend;
+      const targetX = Math.max(0, Math.min(sceneRect.width, landingX));
+      const dx = targetX - sourceX;
+      const dy = landingY - sourceY;
+      const length = Math.max(65, Math.hypot(dx, dy));
+      // CSS rotates a downward beam left for positive angles, so invert the
+      // screen-space angle to make rightward pointer motion aim right.
+      const angle = -Math.atan2(dx, dy) * 180 / Math.PI;
+      const width = Math.max(52, Math.min(285, length * .32));
+      beamPath = { sourceX, sourceY, dx, dy, width, landingY };
+      beam.style.left = `${sourceX}px`;
+      beam.style.top = `${sourceY}px`;
+      beam.style.height = `${length}px`;
+      beam.style.transform = `rotate(${angle}deg)`;
+      beam.style.setProperty('--beam-width', `${width}px`);
+      beam.style.setProperty('--beam-aura', `${width * 1.95}px`);
+      beam.style.setProperty('--beam-haze-width', `${width * 1.48}px`);
+      beam.style.setProperty('--beam-core', `${Math.max(18, width * .28)}px`);
+      beamTip.style.left = `${sourceX + dx}px`;
+      beamTip.style.top = `${sourceY + dy}px`;
+      beamTip.style.width = `${Math.max(90, width * 1.38)}px`;
+      beam.classList.add('active');
+      beamTip.classList.add('active');
+      if (Math.abs(aimX - shownX) > .6 || Math.abs(aimY - shownY) > .6) {
+        beamFrame = requestAnimationFrame(drawBeam);
+      }
+    }
+
+    function moveBeam(event) {
+      const bounds = scene.getBoundingClientRect();
+      aimX = Math.max(0, Math.min(bounds.width, event.clientX - bounds.left));
+      aimY = Math.max(0, Math.min(bounds.height, event.clientY - bounds.top));
+      if (!beamFrame) beamFrame = requestAnimationFrame(drawBeam);
+    }
+    scene.addEventListener('pointermove', moveBeam, { passive: true });
+    window.addEventListener('resize', () => {
+      aimX = innerWidth * .5;
+      aimY = innerHeight * .76;
+      if (!beamFrame) beamFrame = requestAnimationFrame(drawBeam);
+    }, { passive: true });
+
+    const cows = [...document.querySelectorAll('.cow')];
+    const cowTemplates = cows.map(cow => cow.cloneNode(true));
+    const cowField = document.querySelector('.cow-field');
+    const milkCupIcon = document.querySelector('#milk-cup-icon');
+    const portraitSticker = document.querySelector('.portrait-sticker');
+    const portraitOriginalSrc = portraitSticker.src;
+    let portraitReactionTimer = 0;
+    const portraitBubble = document.querySelector('#portrait-bubble');
+    const portraitBubbleMessages = ['我想喝拿铁', '帮我加点牛奶吧'];
+    let portraitBubbleIndex = 0;
+    const showPortraitBubble = () => {
+      const messageIndex = portraitBubbleIndex;
+      portraitBubble.textContent = portraitBubbleMessages[messageIndex];
+      portraitBubble.classList.toggle('latte-shift', messageIndex === 0);
+      portraitBubbleIndex = (portraitBubbleIndex + 1) % portraitBubbleMessages.length;
+      portraitBubble.classList.remove('visible');
+      void portraitBubble.offsetWidth;
+      portraitBubble.classList.add('visible');
+      window.setTimeout(() => portraitBubble.classList.remove('visible'), 3000);
+    };
+    window.setTimeout(() => {
+      showPortraitBubble();
+      window.setInterval(showPortraitBubble, 4000);
+    }, 3000);
+    const liftSoundTracks = [
+      'assets/audio/cow-lift-niu1.mp3',
+      'assets/audio/cow-lift-niu2.mp3',
+      'assets/audio/cow-lift-niu3.mp3'
+    ];
+    const liftAudio = new Audio();
+    liftAudio.preload = 'auto';
+    liftAudio.volume = .85;
+    liftAudio.playbackRate = .75;
+    let liftAudioUnlocked = false;
+    const chargeDuration = 500;
+    const abductionDuration = 3000;
+    let beamPath = null;
+    let targetCow = null;
+    let targetSince = 0;
+    let abduction = null;
+    let milkTotal = 0;
+
+    function playRandomLiftSound() {
+      const track = liftSoundTracks[Math.floor(Math.random() * liftSoundTracks.length)];
+      liftAudio.pause();
+      liftAudio.muted = false;
+      liftAudio.src = track;
+      liftAudio.currentTime = 0;
+      const playback = liftAudio.play();
+      if (playback && playback.catch) playback.catch(() => {});
+    }
+
+    function unlockLiftAudio() {
+      if (liftAudioUnlocked) return;
+      liftAudio.muted = true;
+      liftAudio.src = liftSoundTracks[0];
+      const priming = liftAudio.play();
+      if (!priming || !priming.then) {
+        liftAudio.pause();
+        liftAudio.currentTime = 0;
+        liftAudio.muted = false;
+        liftAudioUnlocked = true;
+        return;
+      }
+      priming.then(() => {
+        liftAudio.pause();
+        liftAudio.currentTime = 0;
+        liftAudio.muted = false;
+        liftAudioUnlocked = true;
+      }).catch(() => {
+        liftAudio.muted = false;
+      });
+    }
+
+    document.addEventListener('pointerdown', unlockLiftAudio, { passive: true });
+    document.addEventListener('keydown', unlockLiftAudio);
+
+    function stopLiftSound() {
+      liftAudio.pause();
+      liftAudio.currentTime = 0;
+    }
+
+    function beamRectScore(rect) {
+      if (!beamPath) return Infinity;
+      const sceneRect = scene.getBoundingClientRect();
+      const left = rect.left - sceneRect.left;
+      const top = rect.top - sceneRect.top;
+      const cx = left + rect.width / 2;
+      const bodyTop = top + rect.height * .1;
+      const bodyBottom = top + rect.height * .9;
+      const tTop = Math.max(0, (bodyTop - beamPath.sourceY) / beamPath.dy);
+      const tBottom = Math.min(1, (bodyBottom - beamPath.sourceY) / beamPath.dy);
+      if (tTop > tBottom) return Infinity;
+      const centerT = Math.max(tTop, Math.min(tBottom, (top + rect.height * .55 - beamPath.sourceY) / beamPath.dy));
+      const crossT = beamPath.dx === 0
+        ? centerT
+        : Math.max(tTop, Math.min(tBottom, (cx - beamPath.sourceX) / beamPath.dx));
+      const samples = [tTop, tBottom, centerT, crossT];
+      const cowRadius = rect.width * .42;
+      let bestScore = Infinity;
+      for (const t of samples) {
+        const along = Math.max(0, Math.min(1, t));
+        const beamX = beamPath.sourceX + beamPath.dx * t;
+        const beamRadius = 10 + beamPath.width * .28 * along;
+        const gap = Math.max(0, Math.abs(cx - beamX) - cowRadius);
+        if (gap <= beamRadius) bestScore = Math.min(bestScore, gap / (cowRadius + beamRadius) + along * .025);
+      }
+      return bestScore;
+    }
+
+    function cowHitScore(cow) {
+      if (!cow.isConnected || cow.dataset.recovering === 'true') return Infinity;
+      const rect = cow.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const left = rect.left - sceneRect.left;
+      const top = rect.top - sceneRect.top;
+      // Directly hovering the sticker is an unambiguous hit and helps the
+      // small, irregular cutouts feel forgiving to aim at.
+      if (aimX >= left && aimX <= left + rect.width && aimY >= top && aimY <= top + rect.height) return -1;
+      return beamRectScore(rect);
+    }
+
+    function captureStillLit(state) {
+      return cowHitScore(state.cow) !== Infinity || beamRectScore(state.anchorRect) !== Infinity;
+    }
+
+    function hasReachedUfo(cow) {
+      if (!cow.isConnected) return false;
+      const cowRect = cow.getBoundingClientRect();
+      const ufoRect = ufo.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const cowX = cowRect.left - sceneRect.left + cowRect.width / 2;
+      const cowY = cowRect.top - sceneRect.top + cowRect.height / 2;
+      const ufoLeft = ufoRect.left - sceneRect.left;
+      const ufoTop = ufoRect.top - sceneRect.top;
+      const ufoRight = ufoLeft + ufoRect.width;
+      const ufoBottom = ufoTop + ufoRect.height;
+      const xInsideSaucer = cowX >= ufoLeft - ufoRect.width * .18 && cowX <= ufoRight + ufoRect.width * .18;
+      const yAtSaucer = cowY <= ufoBottom + cowRect.height * .6 && cowY >= ufoTop - cowRect.height * .5;
+      return xInsideSaucer && yAtSaucer;
+    }
+
+    function findCowInBeam() {
+      let bestCow = null;
+      let bestScore = Infinity;
+      for (const cow of cows) {
+        if (cow.dataset.recovering === 'true') continue;
+        const score = cowHitScore(cow);
+        if (score < bestScore) { bestScore = score; bestCow = cow; }
+      }
+      return bestCow;
+    }
+
+    function releaseCharge() {
+      if (targetCow) targetCow.classList.remove('targeted');
+      targetCow = null;
+      targetSince = 0;
+    }
+
+    function placeCowAtCenter(cow, x, y) {
+      cow.style.left = `${x}px`;
+      cow.style.top = `${y}px`;
+      cow.style.bottom = 'auto';
+      cow.style.transform = 'translate(-50%, -50%) scale(1)';
+      cow.style.opacity = '1';
+    }
+
+    function restoreCow(state) {
+      if (abduction !== state) return;
+      stopLiftSound();
+      abduction = null;
+      targetCow = null;
+      targetSince = 0;
+      const cow = state.cow;
+      cow.classList.remove('targeted', 'abducting');
+      cow.dataset.recovering = 'true';
+      cow.style.transition = 'left .36s ease, top .36s ease, transform .36s ease, opacity .36s ease';
+      placeCowAtCenter(cow, state.startX, state.startY);
+      setTimeout(() => {
+        if (!cow.isConnected) return;
+        for (const property of ['left', 'top', 'bottom', 'transform', 'opacity', 'transition', 'animation']) cow.style.removeProperty(property);
+        delete cow.dataset.recovering;
+        if (pageOneNeedsFreshHerd && scrollDirection === 'up') scheduleScrollInteractions();
+      }, 390);
+    }
+
+    function completeAbduction(state) {
+      if (abduction !== state) return;
+      const reward = Number(state.cow.dataset.milk || 0);
+      milkTotal += reward;
+      milkCupIcon.classList.remove('shake');
+      void milkCupIcon.offsetWidth;
+      milkCupIcon.classList.add('shake');
+      portraitSticker.src = 'assets/portrait-reaction-sticker.png';
+      portraitSticker.alt = '惊讶表情贴纸';
+      portraitSticker.classList.add('reaction');
+      clearTimeout(portraitReactionTimer);
+      portraitReactionTimer = setTimeout(() => {
+        portraitSticker.src = portraitOriginalSrc;
+        portraitSticker.alt = '复古哑光贴纸风格的人像';
+        portraitSticker.classList.remove('reaction');
+      }, 1000);
+      state.cow.remove();
+      abduction = null;
+      targetCow = null;
+      targetSince = 0;
+      if (pageOneNeedsFreshHerd && scrollDirection === 'up') scheduleScrollInteractions();
+    }
+
+    function startAbduction(cow) {
+      if (abduction) return;
+      const rect = cow.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const state = {
+        cow,
+        startX: rect.left - sceneRect.left + rect.width / 2,
+        startY: rect.top - sceneRect.top + rect.height / 2,
+        anchorRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+        startedAt: performance.now()
+      };
+      abduction = state;
+      playRandomLiftSound();
+      cow.classList.remove('targeted');
+      cow.classList.add('abducting');
+      cow.style.animation = 'none';
+      cow.style.transition = 'none';
+      placeCowAtCenter(cow, state.startX, state.startY);
+      void cow.offsetWidth;
+      requestAnimationFrame(() => {
+        if (abduction !== state) return;
+        const currentScene = scene.getBoundingClientRect();
+        const ufoRect = ufo.getBoundingClientRect();
+        const destX = ufoRect.left - currentScene.left + ufoRect.width / 2;
+        const destY = ufoRect.top - currentScene.top + ufoRect.height * .72;
+        cow.style.transition = `left ${abductionDuration}ms ease-in, top ${abductionDuration}ms ease-in, transform ${abductionDuration}ms ease-in, opacity ${abductionDuration}ms ease-in`;
+        cow.style.left = `${destX}px`;
+        cow.style.top = `${destY}px`;
+        cow.style.transform = 'translate(-50%, -50%) scale(.08)';
+        cow.style.opacity = '.12';
+      });
+      state.finishTimer = setTimeout(() => completeAbduction(state), abductionDuration + 40);
+    }
+
+    function updateCowTarget() {
+      if (fieldCowsFell) {
+        if (targetCow) targetCow.classList.remove('targeted');
+        releaseCharge();
+        targetCow = null;
+        return;
+      }
+      const now = performance.now();
+      if (abduction) {
+        const liftProgress = (now - abduction.startedAt) / abductionDuration;
+        const reachedUfo = hasReachedUfo(abduction.cow);
+        // Do not let a shrinking cow fail the beam test during the final
+        // approach; once it is at the saucer, finish the capture.
+        if (!captureStillLit(abduction) && !reachedUfo && liftProgress < .9) {
+          restoreCow(abduction);
+          return;
+        }
+        return;
+      }
+      const candidate = findCowInBeam();
+      if (candidate !== targetCow) {
+        releaseCharge();
+        targetCow = candidate;
+        targetSince = candidate ? now : 0;
+      }
+      if (!candidate) {
+        return;
+      }
+      candidate.classList.add('targeted');
+      const progress = (now - targetSince) / chargeDuration;
+      if (progress >= 1) startAbduction(candidate);
+    }
+
+    setInterval(updateCowTarget, 60);
+    requestAnimationFrame(drawBeam);
+
+    const hillWide = document.querySelector('.hill-wide');
+    let previousScrollY = window.scrollY;
+    let scrollDirection = 'down';
+    let pageMotionFrame = 0;
+    let fieldCowsFell = false;
+    let fallingCowLayer = null;
+    let fallBatchDelivered = false;
+    let fallDeliveryPending = false;
+    let pageOneNeedsFreshHerd = false;
+    let pageTwoFallenCount = 0;
+    let pageTwoFallBatches = 0;
+    const pageTwoFallenHerd = document.querySelector('#page-two-fallen-herd');
+
+    function clearFallenCows() {
+      fallingCowLayer?.remove();
+      fallingCowLayer = null;
+      cows.forEach(cow => cow.classList.remove('falling-source'));
+      fieldCowsFell = false;
+      fallBatchDelivered = false;
+      fallDeliveryPending = false;
+    }
+
+    function dropRemainingCows() {
+      if (fieldCowsFell || pageTwoFallenCount >= 7) return;
+      fieldCowsFell = true;
+      if (targetCow) targetCow.classList.remove('targeted');
+      releaseCharge();
+      targetCow = null;
+      stopLiftSound();
+      const remaining = cows.filter(cow => cow.isConnected && !cow.classList.contains('abducting'));
+      if (!remaining.length) return;
+      fallingCowLayer = document.createElement('div');
+      fallingCowLayer.className = 'falling-cow-layer';
+      fallingCowLayer.setAttribute('aria-hidden', 'true');
+      document.body.append(fallingCowLayer);
+      remaining.forEach((cow, index) => {
+        const rect = cow.getBoundingClientRect();
+        const distance = Math.max(8, window.innerHeight - rect.bottom - 5);
+        const fallingCow = document.createElement('div');
+        fallingCow.className = `falling-cow${cow.classList.contains('mirror') ? ' mirror' : ''}`;
+        fallingCow.style.left = `${rect.left}px`;
+        fallingCow.style.top = `${rect.top}px`;
+        fallingCow.style.setProperty('--cow-width', `${rect.width}px`);
+        fallingCow.style.setProperty('--cow-height', `${rect.height}px`);
+        fallingCow.style.setProperty('--fall-distance', `${distance}px`);
+        fallingCow.style.setProperty('--fall-approach', `${distance * .86}px`);
+        fallingCow.style.setProperty('--fall-bounce', `${distance * .9}px`);
+        fallingCow.style.setProperty('--fall-settle', `${distance * .98}px`);
+        fallingCow.style.setProperty('--fall-time', `${.92 + Math.min(index, 5) * .035}s`);
+        fallingCow.style.setProperty('--fall-delay', `${Math.min(index, 5) * .025}s`);
+        const sticker = document.createElement('img');
+        sticker.src = cow.currentSrc || cow.src;
+        sticker.alt = '';
+        fallingCow.append(sticker);
+        fallingCowLayer.append(fallingCow);
+        cow.classList.add('falling-source');
+      });
+    }
+
+    function deliverFallenCowsToPageTwo() {
+      if (!fieldCowsFell || fallBatchDelivered || !fallingCowLayer || fallDeliveryPending) return;
+      fallDeliveryPending = true;
+      const landings = fallingCowLayer.getAnimations().map(animation => animation.finished.catch(() => {}));
+      Promise.all(landings).then(() => {
+        fallDeliveryPending = false;
+        if (!fieldCowsFell || fallBatchDelivered || !fallingCowLayer) return;
+        const pageRect = pageTwo.getBoundingClientRect();
+        if (pageRect.top > 1 || pageRect.bottom <= 0) return;
+        const batchIndex = pageTwoFallBatches;
+        [...fallingCowLayer.children].forEach((fallingCow, index) => {
+          const rect = fallingCow.getBoundingClientRect();
+          const landedCow = document.createElement('div');
+          const layer = batchIndex === 0 ? 'first-batch' : ((index + batchIndex) % 2 === 0 ? 'layer-back' : 'layer-front');
+          landedCow.className = `page-two-fallen-cow ${layer}${fallingCow.classList.contains('mirror') ? ' mirror' : ''}`;
+          const drift = batchIndex === 0 ? 0 : (Math.random() < .5 ? -1 : 1) * Math.max(24, Math.min(62, rect.width * (.45 + Math.random() * .32)));
+          const targetLeft = Math.max(0, Math.min(pageRect.width - rect.width, rect.left - pageRect.left + drift));
+          const bottom = batchIndex === 0 ? (index % 3) * 3 : Math.round(Math.random() * 48 - 18);
+          const targetTop = pageRect.height - bottom - rect.height;
+          landedCow.style.left = `${targetLeft / pageRect.width * 100}%`;
+          landedCow.style.bottom = `${bottom}px`;
+          landedCow.style.width = `${rect.width}px`;
+          if (batchIndex > 0) {
+            landedCow.classList.add('settling');
+            landedCow.style.setProperty('--start-x', `${rect.left - pageRect.left - targetLeft}px`);
+            landedCow.style.setProperty('--start-y', `${rect.top - pageRect.top - targetTop}px`);
+            landedCow.addEventListener('animationend', () => {
+              landedCow.classList.remove('settling');
+              landedCow.style.removeProperty('--start-x');
+              landedCow.style.removeProperty('--start-y');
+            }, { once: true });
+          }
+          const sticker = document.createElement('img');
+          sticker.src = fallingCow.querySelector('img').src;
+          sticker.alt = '';
+          landedCow.append(sticker);
+          pageTwoFallenHerd.append(landedCow);
+        });
+        pageTwoFallenCount = pageTwoFallenHerd.children.length;
+        pageTwoFallBatches += 1;
+        fallBatchDelivered = true;
+        pageOneNeedsFreshHerd = true;
+        fallingCowLayer.remove();
+        fallingCowLayer = null;
+      });
+    }
+
+    function refreshFirstPageHerd() {
+      if (!pageOneNeedsFreshHerd || abduction) return;
+      const freshCows = cowTemplates.map(template => {
+        const cow = template.cloneNode(true);
+        cow.classList.remove('targeted', 'abducting', 'falling-source', 'batch-entering', 'sticker-applying');
+        delete cow.dataset.recovering;
+        return cow;
+      });
+      const availableSlots = (matchMedia('(max-width: 700px)').matches ? mobileSlots : desktopSlots).map(slot => [...slot]);
+      for (let i = availableSlots.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableSlots[i], availableSlots[j]] = [availableSlots[j], availableSlots[i]];
+      }
+      freshCows.forEach((cow, index) => {
+        cow.style.removeProperty('left');
+        cow.style.removeProperty('top');
+        cow.style.removeProperty('bottom');
+        cow.style.removeProperty('transform');
+        cow.style.removeProperty('opacity');
+        cow.style.removeProperty('transition');
+        cow.style.setProperty('--cow-x', `${availableSlots[index][0]}%`);
+        cow.style.setProperty('--cow-y', `${availableSlots[index][1]}vh`);
+        cow.style.animationDelay = `${-Math.random() * 4.7}s`;
+      });
+      cowField.replaceChildren(...freshCows);
+      cows.splice(0, cows.length, ...freshCows);
+      releaseCharge();
+      targetSince = 0;
+      fieldCowsFell = false;
+      fallBatchDelivered = false;
+      pageOneNeedsFreshHerd = false;
+      freshCows.forEach((cow, index) => {
+        cow.classList.add('sticker-applying');
+        const sealed = 'polygon(49% 0%,50% 2%,51% 18%,52% 35%,51% 50%,53% 68%,52% 84%,51% 100%,49% 98%,48% 82%,49% 63%,48% 42%)';
+        const opening = 'polygon(0% 0%,24% 1%,50% 0%,76% 1%,100% 0%,99% 50%,100% 100%,75% 99%,50% 100%,24% 99%,0% 100%,1% 49%)';
+        const applied = 'polygon(0% 0%,25% 0%,50% 0%,75% 0%,100% 0%,100% 50%,100% 100%,75% 100%,50% 100%,25% 100%,0% 100%,0% 50%)';
+        const entry = cow.animate([
+          { clipPath: sealed, rotate: 'y 78deg', scale: .88, opacity: .16, filter: 'drop-shadow(0 16px 14px rgba(0,0,0,.38))' },
+          { clipPath: opening, rotate: 'y -12deg', scale: 1.025, opacity: 1, filter: 'drop-shadow(0 10px 10px rgba(0,0,0,.32))', offset: .68 },
+          { clipPath: applied, rotate: 'y 4deg', scale: 1.01, opacity: 1, filter: 'drop-shadow(0 5px 8px rgba(0,0,0,.28))', offset: .88 },
+          { clipPath: applied, rotate: 'y 0deg', scale: 1, opacity: 1, filter: 'drop-shadow(0 7px 8px rgba(0,0,0,.28))' }
+        ], { duration: 1450, delay: index * 72, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+        entry.onfinish = () => {
+          entry.cancel();
+          cow.classList.remove('sticker-applying');
+        };
+      });
+    }
+
+    function updateScrollInteractions() {
+      pageMotionFrame = 0;
+      const currentY = window.scrollY;
+      if (currentY > previousScrollY) scrollDirection = 'down';
+      else if (currentY < previousScrollY) scrollDirection = 'up';
+      previousScrollY = currentY;
+
+      const pageRect = pageTwo.getBoundingClientRect();
+      const hillRect = hillWide.getBoundingClientRect();
+      const grassTop = hillRect.top + hillRect.height * .035;
+      if (scrollDirection === 'down' && grassTop <= 0) dropRemainingCows();
+      if (fieldCowsFell && pageRect.top <= 1 && pageRect.bottom > 0) deliverFallenCowsToPageTwo();
+      if (scrollDirection === 'up' && grassTop > 0 && fieldCowsFell && !fallBatchDelivered) clearFallenCows();
+
+      const sceneRect = scene.getBoundingClientRect();
+      if (scrollDirection === 'up' && pageOneNeedsFreshHerd && sceneRect.top > -window.innerHeight * .55 && sceneRect.bottom > window.innerHeight * .35) {
+        refreshFirstPageHerd();
+      }
+    }
+
+    function scheduleScrollInteractions() {
+      if (!pageMotionFrame) pageMotionFrame = requestAnimationFrame(updateScrollInteractions);
+    }
+    window.addEventListener('scroll', scheduleScrollInteractions, { passive: true });
+    window.addEventListener('resize', scheduleScrollInteractions, { passive: true });
+    scheduleScrollInteractions();
+  </script>
+</body>
+</html>
